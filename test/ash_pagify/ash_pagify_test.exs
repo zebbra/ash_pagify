@@ -3,6 +3,7 @@ defmodule AshPagifyTest do
   use ExUnit.Case
 
   import Assertions
+  import ExUnit.CaptureLog
 
   alias Ash.Error.Query.InvalidLimit
   alias Ash.Error.Query.NoSuchField
@@ -11,6 +12,7 @@ defmodule AshPagifyTest do
   alias AshPagify.Error.Query.InvalidParamsError
   alias AshPagify.Error.Query.SearchNotImplemented
   alias AshPagify.Factory.Comment
+  alias AshPagify.Factory.Draft
   alias AshPagify.Factory.Post
   alias AshPagify.Factory.User
   alias AshPagify.Meta
@@ -516,6 +518,59 @@ defmodule AshPagifyTest do
       meta = AshPagify.meta(page, ash_pagify, opts)
 
       assert meta.opts == opts
+    end
+
+    test "paginates without a count when Ash withholds it and warns" do
+      Ash.bulk_create(
+        [
+          %{name: "A", published: true},
+          %{name: "B", published: true},
+          %{name: "C", published: true}
+        ],
+        Draft,
+        :create
+      )
+
+      ash_pagify = %AshPagify{limit: 2, offset: 0}
+
+      log =
+        capture_log(fn ->
+          meta = AshPagify.meta(AshPagify.all(Draft, ash_pagify), ash_pagify)
+
+          assert %Meta{total_count: nil, total_pages: 0, current_page: 1} = meta
+          assert %Meta{has_next_page?: true, next_offset: 2, has_previous_page?: false} = meta
+        end)
+
+      assert log =~ "AshPagify.Factory.Draft.read returned no total count"
+
+      ash_pagify = %AshPagify{limit: 2, offset: 2}
+
+      capture_log(fn ->
+        meta = AshPagify.meta(AshPagify.all(Draft, ash_pagify), ash_pagify)
+
+        assert %Meta{current_page: 2, has_next_page?: false, next_offset: nil} = meta
+        assert %Meta{has_previous_page?: true, previous_offset: 0} = meta
+      end)
+    end
+
+    test "does not warn when the count is turned off" do
+      ash_pagify = %AshPagify{limit: 2, offset: 0}
+      opts = [page: [count: false]]
+
+      log =
+        capture_log(fn ->
+          meta = AshPagify.meta(AshPagify.all(Post, ash_pagify, opts), ash_pagify, opts)
+
+          assert %Meta{total_count: nil, current_page: 1, has_next_page?: true, next_offset: 2} =
+                   meta
+        end)
+
+      refute log =~ "no total count"
+
+      ash_pagify = %AshPagify{limit: 2, offset: 2}
+      meta = AshPagify.meta(AshPagify.all(Post, ash_pagify, opts), ash_pagify, opts)
+
+      assert %Meta{current_page: 2, has_next_page?: false, next_offset: nil} = meta
     end
 
     test "sets default scopes" do

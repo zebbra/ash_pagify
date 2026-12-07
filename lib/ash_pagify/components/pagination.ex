@@ -50,6 +50,10 @@ defmodule AshPagify.Components.Pagination do
 
   def show_pagination(nil), do: false
 
+  def show_pagination?(%Meta{errors: [], total_count: nil} = meta) do
+    meta.has_previous_page? or meta.has_next_page?
+  end
+
   def show_pagination?(%Meta{errors: [], total_pages: total_pages}) do
     total_pages > 1
   end

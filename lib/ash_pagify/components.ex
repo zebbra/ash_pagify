@@ -426,7 +426,7 @@ defmodule AshPagify.Components do
         {@opts[:previous_link_content]}
       </.pagination_link>
       <.page_links
-        :if={@opts[:page_links] != :hide}
+        :if={@opts[:page_links] != :hide and @meta.total_count != nil}
         meta={@meta}
         on_paginate={@on_paginate}
         page_link_helper={@page_link_helper}

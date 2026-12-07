@@ -547,6 +547,36 @@ defmodule AshPagify.ComponentsTest do
       assert attribute(link, "phx-target") == "here"
     end
 
+    test "renders previous and next links without page links when there is no count" do
+      meta = build(:meta_on_second_page, total_count: nil, total_pages: 0)
+      assigns = %{meta: meta}
+
+      html =
+        parse_heex(~H"""
+        <AshPagify.Components.pagination meta={@meta} path="/posts" />
+        """)
+
+      assert find_one(html, "a[aria-label='Go to previous page']")
+      assert find_one(html, "a:fl-contains('Next')")
+      assert Floki.find(html, "a[aria-label='Go to page 1']") == []
+    end
+
+    test "does not render anything without a count when there is only one page" do
+      meta =
+        build(:meta_on_first_page,
+          total_count: nil,
+          total_pages: 0,
+          has_next_page?: false,
+          next_offset: nil
+        )
+
+      assigns = %{meta: meta}
+
+      assert parse_heex(~H"""
+             <AshPagify.Components.pagination meta={@meta} path="/posts" />
+             """) == []
+    end
+
     test "doesn't render pagination links if set to hide" do
       assigns = %{meta: build(:meta_on_second_page), opts: [page_links: :hide]}
 
