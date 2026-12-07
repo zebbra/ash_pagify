@@ -542,6 +542,7 @@ defmodule AshPagify do
   @spec meta(Offset.t(), AshPagify.t(), Keyword.t()) :: Meta.t()
   def meta(%Offset{} = page, %AshPagify{} = ash_pagify, opts \\ []) do
     total_count = page.count
+    warn_on_withheld_count(page)
     page_size = page.limit
     total_pages = get_total_pages(total_count, page_size)
     current_offset = get_current_offset(page.offset)
@@ -549,7 +550,7 @@ defmodule AshPagify do
     current_search = ash_pagify.search
 
     {has_previous_page?, previous_offset} = get_previous(current_offset, page_size)
-    {has_next_page?, next_offset} = get_next(current_offset, page_size, total_count)
+    {has_next_page?, next_offset} = get_next(page, current_offset, page_size, total_count)
 
     resource = get_resource(page)
 
@@ -573,6 +574,22 @@ defmodule AshPagify do
     }
   end
 
+  # Ash withholds the count when a read policy checks the loaded records (`access_type :runtime`).
+  defp warn_on_withheld_count(%Offset{count: nil, rerun: {%Ash.Query{page: page_opts} = query, _}}) do
+    if page_opts[:count] == true do
+      action = if query.action, do: ".#{query.action.name}"
+
+      Logger.warning("""
+      AshPagify: #{inspect(query.resource)}#{action} returned no total count, although one was requested. \
+      Ash leaves the count out when a read policy checks the loaded records (`access_type :runtime`), \
+      so this page has no total and no page numbers. Write that check as a filter, e.g. `expr(...)`, \
+      or pass `page: [count: false]` to page without a total.\
+      """)
+    end
+  end
+
+  defp warn_on_withheld_count(_), do: :ok
+
   defp get_resource(%Offset{rerun: {original_query, _}}), do: original_query.resource
   defp get_resource(%Ash.Query{resource: r}), do: r
   defp get_resource(resource) when is_atom(resource) and resource != nil, do: resource
@@ -584,15 +601,23 @@ defmodule AshPagify do
     {has_previous?, previous_offset}
   end
 
-  defp get_next(_, nil = _page_size, _) do
+  defp get_next(_, _, nil = _page_size, _) do
     {false, nil}
   end
 
-  defp get_next(current_offset, page_size, total_count) when current_offset + page_size >= total_count do
+  defp get_next(%Offset{more?: true}, current_offset, page_size, nil = _total_count) do
+    {true, current_offset + page_size}
+  end
+
+  defp get_next(_, _, _, nil = _total_count) do
     {false, nil}
   end
 
-  defp get_next(current_offset, page_size, _) do
+  defp get_next(_, current_offset, page_size, total_count) when current_offset + page_size >= total_count do
+    {false, nil}
+  end
+
+  defp get_next(_, current_offset, page_size, _) do
     {true, current_offset + page_size}
   end
 
@@ -605,6 +630,8 @@ defmodule AshPagify do
   defp get_current_offset(offset), do: offset
 
   defp get_current_page(%Offset{offset: nil}, _), do: 1
+
+  defp get_current_page(%Offset{offset: offset, limit: limit, count: nil}, _), do: ceil(offset / limit) + 1
 
   defp get_current_page(%Offset{offset: offset, limit: limit}, total_pages) do
     page = ceil(offset / limit) + 1
@@ -1047,6 +1074,10 @@ defmodule AshPagify do
 
   The `count` parameter is set to `true` by default. To disable counting the
   total number of records, set `count: false` in the optional page keyword list.
+
+  Ash returns no count for a read whose policy checks the loaded records
+  (`access_type :runtime`). The page then has no total: `AshPagify.meta/3` logs a
+  warning and paginates with previous and next links only.
 
   ## Examples
 
