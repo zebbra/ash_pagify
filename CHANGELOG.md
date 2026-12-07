@@ -5,6 +5,19 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [v1.6.0](https://github.com/zebbra/ash_pagify/compare/v1.5.3...v1.6.0) (2026-12-07)
+
+
+
+
+### Bug Fixes:
+
+* paginate without a total when Ash withholds the count by Michael Bärtschi
+
+* compile cleanly on Erlang 29.1.2 and Elixir 1.20.5 by Michael Bärtschi
+
+* ash: configure default string length count by Michael Bärtschi
+
 ## [v1.5.3](https://github.com/zebbra/ash_pagify/compare/v1.5.2...v1.5.3) (2026-08-14)
 
 
