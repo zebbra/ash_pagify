@@ -144,9 +144,25 @@ defmodule AshPagify.MixProject do
         "deps.audit",
         "format --check-formatted",
         "credo --strict",
-        "sobelow -i Config.HTTPS --skip --exit Low",
+        "sobelow --skip --exit",
         "doctor",
+        # HexDocs publishes these docs, so lint builds them.
         "docs"
+        # Too slow for lint and precommit; CI runs dialyzer as a step of its own.
+        # "dialyzer"
+      ],
+      precommit: [
+        "lint",
+        "test"
+      ]
+    ]
+  end
+
+  def cli do
+    [
+      preferred_envs: [
+        lint: :test,
+        precommit: :test
       ]
     ]
   end
