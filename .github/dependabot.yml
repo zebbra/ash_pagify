@@ -1,21 +1,35 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
-
+# Prefixes are Conventional Commits release-please reads: mix is `chore:`, since mix.lock never ships with a Hex package; `ci:` stays out of the changelog.
+# Checks run at a random night time per ecosystem, keeping their CI off the shared runners during the day.
+# No automatic rebase onto main: comment `@dependabot rebase` on a PR that needs one.
+# Security updates ignore schedule, cooldown and every group without `applies-to: security-updates`.
 version: 2
 updates:
-  # Enable version updates for hex
   - package-ecosystem: "mix"
     directory: "/"
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: "chore"
     schedule:
       interval: "daily"
+      time: "05:37"
+      timezone: "Europe/Zurich"
+    rebase-strategy: "disabled"
     groups:
       patch-updates:
         update-types: ["patch"]
+      security-updates:
+        applies-to: security-updates
+        update-types: ["patch", "minor"]
 
-  # Enable version updates for GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: "ci"
     schedule:
       interval: "weekly"
+      time: "02:23"
+      timezone: "Europe/Zurich"
+    rebase-strategy: "disabled"
