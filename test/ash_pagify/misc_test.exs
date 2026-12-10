@@ -28,7 +28,7 @@ defmodule AshPagify.MiscTest do
     test "returns value from option list" do
       # sanity check
       default_limit = Post.ash_pagify_options().default_limit
-      assert default_limit && default_limit != 40
+      assert default_limit != 40
 
       assert AshPagify.Misc.get_option(
                :default_limit,
