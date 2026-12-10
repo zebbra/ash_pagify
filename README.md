@@ -103,7 +103,7 @@ Then simply add `ash_pagify` to your list of dependencies in `mix.exs` and run
 ```elixir
 def deps do
   [
-    {:ash_pagify, "~> 1.6.0"}
+    {:ash_pagify, "~> 1.6"}
   ]
 end
 ```
@@ -545,12 +545,8 @@ directly. However, it's important to note that these lower-level functions do no
 the parameters. If parameters are generated based on user input, they should always be
 validated first using `AshPagify.validate/2` or `AshPagify.validate!/2` to ensure safe execution.
 
-## Release Management
+## Releasing
 
-We use [git_opts](https://hexdocs.pm/git_ops/readme.html) to manage our releases. To create a new release, run:
+Pull requests are squash-merged, so a PR title becomes the commit release-please reads: write it as a Conventional Commit. `feat:` releases a minor, `fix:` and `deps:` a patch, a `BREAKING CHANGE:` footer in the PR body a major; `chore:`, `ci:`, `docs:`, `refactor:` and `test:` release nothing. Dependabot's mix updates are `chore:`, since `mix.lock` never ships with the package.
 
-```bash
-mix git_ops.release
-```
-
-This will bump the version, create a new tag, and push the changes to the repository. The GitHub action will then build and publish the new version to Hex.
+The Release Please workflow keeps a release pull request open on `main`. Merging it tags `vX.Y.Z` and publishes the GitHub release; the Release workflow then publishes the package to Hex.

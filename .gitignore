@@ -40,3 +40,5 @@ ash_pagify-*.tar
 
 # Ignore test reports
 test/reports/*.xml
+/priv/plts/*.plt
+/priv/plts/*.plt.hash

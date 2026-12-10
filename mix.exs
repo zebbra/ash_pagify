@@ -17,9 +17,11 @@ defmodule AshPagify.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       aliases: aliases(),
       package: package(),
-
-      # Dialyzer
-      dializyer: [plt_add_apps: :mix],
+      dialyzer: [
+        plt_local_path: "priv/plts",
+        plt_core_path: "priv/plts",
+        plt_add_apps: [:ex_unit, :mix]
+      ],
 
       # Docs
       source_url: "https://github.com/zebbra/ash_pagify",
@@ -107,7 +109,7 @@ defmodule AshPagify.MixProject do
       {:phoenix, "~> 1.7"},
 
       # Testing and Linting
-      {:ex_check, "~> 0.16", only: [:dev, :test]},
+      {:doctor, "~> 0.23.0", only: [:dev, :test]},
       {:credo, "~> 1.7.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4.3", only: [:dev, :test], runtime: false},
       {:mix_audit, "~> 2.1.4", only: [:dev, :test], runtime: false},
@@ -117,8 +119,6 @@ defmodule AshPagify.MixProject do
       {:ex_machina, "~> 2.8.0", only: :test},
       {:floki, ">= 0.36.0", only: :test},
       {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},
-      {:git_ops, "~> 2.12.1", only: [:dev]},
-      {:git_hooks, "~> 0.9.0", only: [:dev], runtime: false},
 
       # Misc
       {:sourceror, "~> 1.7", only: [:dev, :test]},
@@ -137,9 +137,16 @@ defmodule AshPagify.MixProject do
   defp aliases do
     [
       # Setup Project
-      setup: [
-        "deps.get",
-        "check"
+      setup: ["deps.get"],
+      lint: [
+        "compile --all-warnings --warnings-as-errors",
+        "deps.unlock --check-unused",
+        "deps.audit",
+        "format --check-formatted",
+        "credo --strict",
+        "sobelow -i Config.HTTPS --skip --exit Low",
+        "doctor",
+        "docs"
       ]
     ]
   end

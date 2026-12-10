@@ -1,0 +1,87 @@
+# The merge gate. The job name is the status check the ruleset requires: rename both in one change.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# A newer push supersedes a pull request's running check; a push run always finishes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Lint and test
+    # GitHub-hosted: the repo is public, so a fork's pull request must never reach the self-hosted runners.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      MIX_ENV: test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Elixir
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+
+      - name: Restore cache
+        id: restore-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            deps
+            _build
+            priv/plts
+          key: ${{ runner.os }}-mix-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-mix-${{ hashFiles('.tool-versions') }}-
+            ${{ runner.os }}-mix-
+
+      - name: Install mix dependencies
+        run: mix deps.get --check-locked
+
+      # Compiles only the deps the cache lacks; `deps.compile` rebuilds every one.
+      - name: Compile dependencies
+        run: mix deps.loadpaths
+
+      - name: Build PLTs
+        run: mix dialyzer --plt
+
+      # A cache restored from an older mix.lock still holds the dependencies removed since.
+      - name: Drop unused dependencies
+        if: steps.restore-cache.outputs.cache-hit != 'true'
+        run: mix deps.clean --unused
+
+      - name: Save cache
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: success() && steps.restore-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            deps
+            _build
+            priv/plts
+          key: ${{ runner.os }}-mix-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
+
+      - run: mix lint
+
+      - name: Dialyzer
+        run: mix dialyzer --format github
+
+      - run: mix test
+
+      - name: Test summary
+        if: always()
+        uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
+        with:
+          paths: test/reports/test-junit-report.xml
