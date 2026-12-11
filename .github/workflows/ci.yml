@@ -42,7 +42,6 @@ jobs:
           path: |
             deps
             _build
-            priv/plts
           key: ${{ runner.os }}-mix-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
           restore-keys: |
             ${{ runner.os }}-mix-${{ hashFiles('.tool-versions') }}-
@@ -55,8 +54,25 @@ jobs:
       - name: Compile dependencies
         run: mix deps.loadpaths
 
+      # Keyed on mix.exs too: the PLT paths and apps are set there.
+      - name: Restore PLT cache
+        id: restore-plt
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: priv/plts
+          key: ${{ runner.os }}-plt-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock', 'mix.exs') }}
+          restore-keys: |
+            ${{ runner.os }}-plt-${{ hashFiles('.tool-versions') }}-
+
       - name: Build PLTs
         run: mix dialyzer --plt
+
+      - name: Save PLT cache
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: success() && steps.restore-plt.outputs.cache-hit != 'true'
+        with:
+          path: priv/plts
+          key: ${{ steps.restore-plt.outputs.cache-primary-key }}
 
       # A cache restored from an older mix.lock still holds the dependencies removed since.
       - name: Drop unused dependencies
@@ -70,7 +86,6 @@ jobs:
           path: |
             deps
             _build
-            priv/plts
           key: ${{ runner.os }}-mix-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
 
       - run: mix lint
