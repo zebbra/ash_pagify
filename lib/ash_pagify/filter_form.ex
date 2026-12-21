@@ -208,8 +208,6 @@ defmodule AshPagify.FilterForm do
   alias AshPhoenix.FilterForm.Arguments
   alias AshPhoenix.FilterForm.Predicate
 
-  require Ash.Expr
-
   defstruct [
     :id,
     :resource,
@@ -613,9 +611,18 @@ defmodule AshPagify.FilterForm do
   end
 
   defp resource_ref(resource, path, field, arguments) do
-    case Resource.Info.public_calculation(Resource.Info.related(resource, path), field) do
+    related_resource = Resource.Info.related(resource, path)
+
+    case Resource.Info.public_calculation(related_resource, field) do
       nil ->
-        {:ok, Ash.Expr.expr(^Ash.Expr.ref(List.wrap(path), field))}
+        # `input?: true` makes Ash apply field policies to the filter.
+        {:ok,
+         %Query.Ref{
+           attribute: field,
+           relationship_path: List.wrap(path),
+           resource: related_resource,
+           input?: true
+         }}
 
       calc ->
         case Query.validate_calculation_arguments(
