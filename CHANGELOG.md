@@ -5,6 +5,13 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [1.6.1](https://github.com/zebbra/ash_pagify/compare/v1.6.0...v1.6.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* apply field policies to FilterForm filters; upgrade all deps ([#319](https://github.com/zebbra/ash_pagify/issues/319)) ([d1ea980](https://github.com/zebbra/ash_pagify/commit/d1ea980010eab6262c478363ea6cd5506cc5ff8e))
+
 ## [v1.6.0](https://github.com/zebbra/ash_pagify/compare/v1.5.3...v1.6.0) (2026-12-07)
 
 
@@ -194,6 +201,3 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 * workflows: use ubuntu-latest as runner for now
 
 ## [v0.1.0](https://github.com/zebbra/ash_pagify/compare/v0.1.0...v0.1.0) (2024-07-26)
-
-
-
