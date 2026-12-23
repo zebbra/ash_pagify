@@ -545,6 +545,10 @@ directly. However, it's important to note that these lower-level functions do no
 the parameters. If parameters are generated based on user input, they should always be
 validated first using `AshPagify.validate/2` or `AshPagify.validate!/2` to ensure safe execution.
 
+## Contributing
+
+Run every check CI runs with `./bin/tests`.
+
 ## Releasing
 
 Pull requests are squash-merged, so a PR title becomes the commit release-please reads: write it as a Conventional Commit. `feat:` releases a minor, `fix:` and `deps:` a patch, a `BREAKING CHANGE:` footer in the PR body a major; `chore:`, `ci:`, `docs:`, `refactor:` and `test:` release nothing. Dependabot's mix updates are `chore:`, since `mix.lock` never ships with the package.

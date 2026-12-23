@@ -1,0 +1,20 @@
+#!/bin/bash
+
+set -e
+
+function header {
+  echo
+  echo "=================================================="
+  echo " Running $1 ..."
+  echo "=================================================="
+  echo
+}
+
+header 'Formatter'
+mix format
+
+header 'Precommit'
+mix precommit
+
+header 'Dialyzer'
+mix dialyzer
