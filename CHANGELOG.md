@@ -5,6 +5,13 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [1.6.2](https://github.com/zebbra/ash_pagify/compare/v1.6.1...v1.6.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** upgrade erlang to 29.2.1 ([#321](https://github.com/zebbra/ash_pagify/issues/321)) ([cd5080c](https://github.com/zebbra/ash_pagify/commit/cd5080c5234b82837ad4e0c6a3d788d4b64bb639))
+
 ## [1.6.1](https://github.com/zebbra/ash_pagify/compare/v1.6.0...v1.6.1) (2026-12-21)
 
 
